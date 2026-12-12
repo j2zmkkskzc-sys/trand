@@ -8,7 +8,7 @@
     :root {
       --bg: #f8fafc;
       --card: #ffffff;
-      --primary: #2563eb;
+      --primary: #7c3aed;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -77,7 +77,7 @@
       transition: opacity 0.2s ease, filter 0.2s ease;
     }
     .slice-group:not(.active) .slice-path {
-      opacity: 0.85;
+      opacity: 0.88;
     }
     .slice-group.active .slice-path {
       opacity: 1;
@@ -86,7 +86,7 @@
     .slice-label {
       fill: #ffffff;
       stroke: #0f172a;
-      stroke-width: 1px;
+      stroke-width: 2.5px;
       paint-order: stroke fill;
       stroke-linejoin: round;
       font-size: 13px;
@@ -96,7 +96,7 @@
       pointer-events: none;
       user-select: none;
     }
-        .donut-center {
+    .donut-center {
       position: absolute;
       top: 50%;
       left: 50%;
@@ -138,6 +138,11 @@
       font-weight: 600;
       margin-top: 2px;
     }
+    .center-hint {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
 
     /* 뉴스 목록 카드 */
     .news-card {
@@ -168,19 +173,6 @@
       height: 10px;
       border-radius: 50%;
       display: inline-block;
-    }
-    .refresh-btn {
-      background: #f1f5f9;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 13px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .refresh-btn:active {
-      background: #e2e8f0;
     }
     .news-item {
       padding: 15px 4px;
@@ -224,25 +216,31 @@
     <section class="donut-section">
       <div class="donut-wrapper">
         <svg class="donut-svg" viewBox="0 0 360 360" id="donutSvg"></svg>
-        <div class="donut-center">
+        <div class="donut-center" onclick="loadCategory(currentCategory, true)" title="눌러서 새로고침">
           <span class="center-tag">선택된 분야</span>
           <span class="center-title" id="centerTitle">정치</span>
           <span class="center-count" id="centerCount">불러오는 중...</span>
+          <span class="center-hint">탭하여 새로고침</span>
         </div>
       </div>
     </section>
 
     <!-- 선택된 분야의 최신 뉴스 목록 -->
     <section class="news-card">
-              <div class="donut-center" onclick="loadCategory(currentCategory, true)" title="눌러서 새로고침">
-          <span class="center-tag">선택된 분야</span>
-          <span class="center-title" id="centerTitle">정치</span>
-          <span class="center-count" id="centerCount">불러오는 중...</span>
-          <span style="font-size:0.68rem; color:var(--muted); margin-top:3px;">탭하여 새로고침</span>
-        </div>
+      <div class="news-header">
+        <h2>
+          <span class="cat-dot" id="headerDot"></span>
+          <span id="newsHeading">정치 최신 뉴스</span>
+        </h2>
+      </div>
+      <div id="newsList">
+        <div class="status">최신 뉴스를 불러오는 중입니다...</div>
+      </div>
+    </section>
+  </div>
 
   <script>
-        const CATEGORIES = [
+    const CATEGORIES = [
       {
         name: "정치",
         color: "#EDE9FE",
@@ -439,7 +437,7 @@
         `).join("");
       } catch (err) {
         centerCount.textContent = "오류";
-        newsEl.innerHTML = `<div class="status">데이터를 불러오지 못했습니다. 새로고침 버튼을 눌러주세요.</div>`;
+        newsEl.innerHTML = `<div class="status">데이터를 불러오지 못했습니다. 도넛 중앙을 탭해 다시 시도해 주세요.</div>`;
       }
     }
 
