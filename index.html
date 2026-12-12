@@ -241,21 +241,23 @@
   </div>
 
   <script>
-    const CATEGORIES = [
+        const CATEGORIES = [
       {
         name: "정치",
         color: "#EDE9FE",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=01&plink=RSSREADER",
-          "https://fs.jtbc.co.kr/RSS/politics.xml"
+          "https://news-ex.jtbc.co.kr/v1/get/rss/section/10",
+          "https://www.yna.co.kr/rss/politics.xml"
         ]
       },
       {
-        name: "경제", 
+        name: "경제",
         color: "#DDD6FE",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER",
-          "https://fs.jtbc.co.kr/RSS/economy.xml"
+          "https://news-ex.jtbc.co.kr/v1/get/rss/section/20",
+          "https://www.yna.co.kr/rss/economy.xml"
         ]
       },
       {
@@ -263,7 +265,8 @@
         color: "#C4B5FD",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER",
-          "https://fs.jtbc.co.kr/RSS/society.xml"
+          "https://news-ex.jtbc.co.kr/v1/get/rss/section/30",
+          "https://www.yna.co.kr/rss/society.xml"
         ]
       },
       {
@@ -271,39 +274,43 @@
         color: "#B794F4",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=07&plink=RSSREADER",
-          "https://fs.jtbc.co.kr/RSS/international.xml"
+          "https://news-ex.jtbc.co.kr/v1/get/rss/section/40",
+          "https://www.yna.co.kr/rss/international.xml"
         ]
       },
       {
         name: "IT/과학",
         color: "#A78BFA",
         feeds: [
-          "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=08&plink=RSSREADER",
-          "https://fs.jtbc.co.kr/RSS/science.xml"
+          "https://www.yna.co.kr/rss/industry.xml",
+          "https://rss.nocutnews.co.kr/NocutIT.xml"
         ]
       },
       {
         name: "문화/생활",
         color: "#9F7AEA",
         feeds: [
-          "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=09&plink=RSSREADER",
-          "https://fs.jtbc.co.kr/RSS/culture.xml"
+          "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=08&plink=RSSREADER",
+          "https://news-ex.jtbc.co.kr/v1/get/rss/section/50",
+          "https://www.yna.co.kr/rss/culture.xml"
         ]
       },
       {
         name: "스포츠",
         color: "#8B5CF6",
         feeds: [
-          "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=14&plink=RSSREADER",
-          "https://fs.jtbc.co.kr/RSS/sports.xml"
+          "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=09&plink=RSSREADER",
+          "https://news-ex.jtbc.co.kr/v1/get/rss/section/70",
+          "https://www.yna.co.kr/rss/sports.xml"
         ]
       },
       {
         name: "연예",
         color: "#7C3AED",
         feeds: [
-          "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=11&plink=RSSREADER",
-          "https://fs.jtbc.co.kr/RSS/entertainment.xml"
+          "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=14&plink=RSSREADER",
+          "https://news-ex.jtbc.co.kr/v1/get/rss/section/60",
+          "https://www.yna.co.kr/rss/entertainment.xml"
         ]
       }
     ];
