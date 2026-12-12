@@ -96,7 +96,7 @@
       pointer-events: none;
       user-select: none;
     }
-    .donut-center {
+        .donut-center {
       position: absolute;
       top: 50%;
       left: 50%;
@@ -112,7 +112,14 @@
       justify-content: center;
       text-align: center;
       padding: 10px;
-      pointer-events: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .donut-center:hover {
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+    }
+    .donut-center:active {
+      transform: translate(-50%, -50%) scale(0.95);
     }
     .center-tag {
       font-size: 0.72rem;
@@ -227,18 +234,12 @@
 
     <!-- 선택된 분야의 최신 뉴스 목록 -->
     <section class="news-card">
-      <div class="news-header">
-        <h2>
-          <span class="cat-dot" id="headerDot"></span>
-          <span id="newsHeading">정치 최신 뉴스</span>
-        </h2>
-        <button class="refresh-btn" onclick="loadCategory(currentCategory, true)">🔄 새로고침</button>
-      </div>
-      <div id="newsList">
-        <div class="status">최신 뉴스를 불러오는 중입니다...</div>
-      </div>
-    </section>
-  </div>
+              <div class="donut-center" onclick="loadCategory(currentCategory, true)" title="눌러서 새로고침">
+          <span class="center-tag">선택된 분야</span>
+          <span class="center-title" id="centerTitle">정치</span>
+          <span class="center-count" id="centerCount">불러오는 중...</span>
+          <span style="font-size:0.68rem; color:var(--muted); margin-top:3px;">탭하여 새로고침</span>
+        </div>
 
   <script>
         const CATEGORIES = [
