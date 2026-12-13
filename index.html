@@ -55,7 +55,7 @@
       max-width: 90vw;
       max-height: 90vw;
     }
-        svg.donut-svg {
+    svg.donut-svg {
       width: 100%;
       height: 100%;
       overflow: visible;
@@ -68,28 +68,19 @@
     }
     .slice-group {
       cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-origin: 180px 180px;
-    }
-    .slice-group:hover {
-      transform: scale(1.03);
-    }
-    .slice-group.active {
-      transform: scale(1.06);
     }
     .slice-path {
       fill: #ffffff;
       stroke: #0f172a;
       stroke-width: 2;
-      transition: fill 0.2s ease, filter 0.2s ease;
+      transition: fill 0.18s ease;
     }
     .slice-group:hover .slice-path {
       fill: #f8fafc;
     }
     .slice-group.active .slice-path {
-      fill: #f1f5f9;
+      fill: #e2e8f0;
       stroke-width: 2.5;
-      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.14));
     }
     .slice-label {
       fill: #0f172a;
@@ -216,7 +207,7 @@
   <div class="container">
     <header>
       <h1>📰 분야별 실시간 뉴스</h1>
-      <p class="subtitle">도넛 그래프에서 원하는 분야를 누르면 최신 이슈 뉴스가 표시됩니다.</p>
+      <p class="subtitle">도넛을 돌리거나 원하는 분야를 누르면 최신 이슈 뉴스가 표시됩니다.</p>
     </header>
 
     <!-- 중앙 도넛 메뉴 -->
@@ -314,6 +305,7 @@
     ];
 
     let currentCategory = CATEGORIES[0].name;
+    let currentAngle = 0;
     let cachedData = {};
 
     function polarToCartesian(cx, cy, r, angleInDegrees) {
@@ -338,6 +330,16 @@
         "A", innerR, innerR, 0, largeArcFlag, 1, startInner.x, startInner.y,
         "Z"
       ].join(" ");
+    }
+
+    function updateLabelsUpright(angle) {
+      const svg = document.getElementById("donutSvg");
+      const labels = svg.querySelectorAll("text.slice-label");
+      labels.forEach((label) => {
+        const x = parseFloat(label.getAttribute("x"));
+        const y = parseFloat(label.getAttribute("y"));
+        label.setAttribute("transform", `rotate(${-angle} ${x} ${y})`);
+      });
     }
 
     function renderDonut() {
@@ -378,18 +380,44 @@
         group.appendChild(text);
         svg.appendChild(group);
       });
+
+      updateLabelsUpright(currentAngle);
+    }
+
+    async function fetchFeedViaRss2Json(rssUrl) {
+      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error("rss2json 실패");
+      const data = await res.json();
+      if (!data.items || data.items.length === 0) throw new Error("항목 없음");
+      return data.items;
+    }
+
+    async function fetchFeedViaXmlProxy(rssUrl) {
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error("프록시 실패");
+      const xmlText = await res.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, "text/xml");
+      const items = Array.from(doc.querySelectorAll("item"));
+      return items.map((el) => ({
+        title: (el.querySelector("title")?.textContent || "").trim(),
+        link: (el.querySelector("link")?.textContent || "").trim(),
+        pubDate: (el.querySelector("pubDate")?.textContent || "").trim()
+      })).filter((item) => item.title && item.link);
     }
 
     async function fetchFeed(rssUrl) {
-      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-      const res = await fetch(apiUrl);
-      if (!res.ok) throw new Error("RSS 요청 실패");
-      const data = await res.json();
-      return data.items || [];
+      try {
+        return await fetchFeedViaRss2Json(rssUrl);
+      } catch (_) {
+        return await fetchFeedViaXmlProxy(rssUrl);
+      }
     }
 
     async function loadCategory(categoryName, forceRefresh = false) {
-      const catObj = CATEGORIES.find(c => c.name === categoryName);
+      const catObj = CATEGORIES.find((c) => c.name === categoryName);
       const newsEl = document.getElementById("newsList");
       const centerTitle = document.getElementById("centerTitle");
       const centerCount = document.getElementById("centerCount");
@@ -402,13 +430,14 @@
 
       try {
         if (!cachedData[categoryName] || forceRefresh) {
-          const results = await Promise.all(catObj.feeds.map(u => fetchFeed(u).catch(() => [])));
+          const results = await Promise.all(catObj.feeds.map((u) => fetchFeed(u).catch(() => [])));
           const merged = results.flat();
 
-          // 제목 기준 중복 제거 및 최신순 정렬
           const uniqueMap = new Map();
-          merged.forEach(item => {
-            if (!uniqueMap.has(item.title)) uniqueMap.set(item.title, item);
+          merged.forEach((item) => {
+            if (item && item.title && !uniqueMap.has(item.title)) {
+              uniqueMap.set(item.title, item);
+            }
           });
           const articles = Array.from(uniqueMap.values()).sort((a, b) => {
             return new Date(b.pubDate || 0) - new Date(a.pubDate || 0);
@@ -421,11 +450,11 @@
         centerCount.textContent = `${articles.length}건`;
 
         if (articles.length === 0) {
-          newsEl.innerHTML = `<div class="status">표시할 최신 뉴스가 없습니다. 잠시 후 새로고침해 주세요.</div>`;
+          newsEl.innerHTML = `<div class="status">표시할 최신 뉴스가 없습니다. 도넛 중앙을 탭해 다시 시도해 주세요.</div>`;
           return;
         }
 
-        newsEl.innerHTML = articles.slice(0, 30).map(item => `
+        newsEl.innerHTML = articles.slice(0, 30).map((item) => `
           <div class="news-item">
             <a class="news-title" href="${item.link}" target="_blank" rel="noopener noreferrer">${item.title}</a>
             <div class="news-meta">${item.pubDate || ""}</div>
@@ -437,24 +466,11 @@
       }
     }
 
-    renderDonut();
-    loadCategory(currentCategory);
-    // 도넛 태엽 회전 + 글자 정방향 유지 기능
     (function enableDonutSpin() {
       const svg = document.getElementById("donutSvg");
-      let currentAngle = 0;
       let startPointerAngle = 0;
       let isDragging = false;
       let hasMoved = false;
-
-      function updateLabelsUpright(angle) {
-        const labels = svg.querySelectorAll("text.slice-label");
-        labels.forEach((label) => {
-          const x = parseFloat(label.getAttribute("x"));
-          const y = parseFloat(label.getAttribute("y"));
-          label.setAttribute("transform", `rotate(${-angle} ${x} ${y})`);
-        });
-      }
 
       function getPointerAngle(clientX, clientY) {
         const rect = svg.getBoundingClientRect();
@@ -499,25 +515,9 @@
         }
       }, true);
     })();
-      function stopDrag(e) {
-        if (!isDragging) return;
-        isDragging = false;
-        if (svg.hasPointerCapture(e.pointerId)) {
-          svg.releasePointerCapture(e.pointerId);
-        }
-      }
 
-      svg.addEventListener("pointerup", stopDrag);
-      svg.addEventListener("pointercancel", stopDrag);
-
-      // 도넛을 돌리다가 손을 뗄 때 분야가 실수로 눌리는 현상 방지
-      svg.addEventListener("click", (e) => {
-        if (hasMoved) {
-          e.stopPropagation();
-          hasMoved = false;
-        }
-      }, true);
-    })();
+    renderDonut();
+    loadCategory(currentCategory);
   </script>
 </body>
 </html>
