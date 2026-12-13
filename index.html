@@ -55,10 +55,16 @@
       max-width: 90vw;
       max-height: 90vw;
     }
-    svg.donut-svg {
+        svg.donut-svg {
       width: 100%;
       height: 100%;
       overflow: visible;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    svg.donut-svg:active {
+      cursor: grabbing;
     }
     .slice-group {
       cursor: pointer;
@@ -433,6 +439,57 @@
 
     renderDonut();
     loadCategory(currentCategory);
+        // 도넛 태엽 회전(드래그) 기능
+    (function enableDonutSpin() {
+      const svg = document.getElementById("donutSvg");
+      let currentAngle = 0;
+      let startPointerAngle = 0;
+      let isDragging = false;
+      let hasMoved = false;
+
+      function getPointerAngle(clientX, clientY) {
+        const rect = svg.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
+      }
+
+      svg.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        hasMoved = false;
+        startPointerAngle = getPointerAngle(e.clientX, e.clientY) - currentAngle;
+        svg.setPointerCapture(e.pointerId);
+      });
+
+      svg.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const nextAngle = getPointerAngle(e.clientX, e.clientY) - startPointerAngle;
+        if (Math.abs(nextAngle - currentAngle) > 2) {
+          hasMoved = true;
+        }
+        currentAngle = nextAngle;
+        svg.style.transform = `rotate(${currentAngle}deg)`;
+      });
+
+      function stopDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (svg.hasPointerCapture(e.pointerId)) {
+          svg.releasePointerCapture(e.pointerId);
+        }
+      }
+
+      svg.addEventListener("pointerup", stopDrag);
+      svg.addEventListener("pointercancel", stopDrag);
+
+      // 도넛을 돌리다가 손을 뗄 때 분야가 실수로 눌리는 현상 방지
+      svg.addEventListener("click", (e) => {
+        if (hasMoved) {
+          e.stopPropagation();
+          hasMoved = false;
+        }
+      }, true);
+    })();
   </script>
 </body>
 </html>
