@@ -66,17 +66,13 @@
     svg.donut-svg:active {
       cursor: grabbing;
     }
-    .slice-group {
+        .slice-group {
       cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 180px 180px;
     }
-    .slice-path {
-      fill: #ffffff;
-      stroke: #0f172a;
-      stroke-width: 2;
-      transition: fill 0.18s ease;
-    }
-    .slice-group:hover .slice-path {
-      fill: #f8fafc;
+    .slice-group:hover {
+      transform: scale(1.02);
     }
     .slice-group.active .slice-path {
       fill: #e2e8f0;
@@ -342,22 +338,32 @@
       });
     }
 
-    function renderDonut() {
+        function renderDonut() {
       const svg = document.getElementById("donutSvg");
       svg.innerHTML = "";
 
       const cx = 180, cy = 180;
       const outerR = 162;
       const innerR = 76;
+      const popOutDist = 10;
       const sliceAngle = 360 / CATEGORIES.length;
 
       CATEGORIES.forEach((cat, index) => {
         const startAngle = index * sliceAngle;
         const endAngle = startAngle + sliceAngle;
         const midAngle = startAngle + sliceAngle / 2;
+        const isActive = cat.name === currentCategory;
 
         const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        group.setAttribute("class", "slice-group" + (cat.name === currentCategory ? " active" : ""));
+        group.setAttribute("class", "slice-group" + (isActive ? " active" : ""));
+
+        if (isActive) {
+          const rad = (midAngle - 90) * Math.PI / 180.0;
+          const dx = Math.cos(rad) * popOutDist;
+          const dy = Math.sin(rad) * popOutDist;
+          group.setAttribute("transform", `translate(${dx.toFixed(2)}, ${dy.toFixed(2)})`);
+        }
+
         group.onclick = () => {
           if (currentCategory === cat.name) return;
           currentCategory = cat.name;
