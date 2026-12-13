@@ -8,7 +8,7 @@
     :root {
       --bg: #f8fafc;
       --card: #ffffff;
-      --primary: #7c3aed;
+      --primary: #0f172a;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -72,23 +72,21 @@
       transform: scale(1.06);
     }
     .slice-path {
-      stroke: #ffffff;
-      stroke-width: 3;
-      transition: opacity 0.2s ease, filter 0.2s ease;
-    }
-    .slice-group:not(.active) .slice-path {
-      opacity: 0.88;
-    }
-    .slice-group.active .slice-path {
-      opacity: 1;
-      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.18));
-    }
-    .slice-label {
       fill: #ffffff;
       stroke: #0f172a;
-      stroke-width: 2.5px;
-      paint-order: stroke fill;
-      stroke-linejoin: round;
+      stroke-width: 2;
+      transition: fill 0.2s ease, filter 0.2s ease;
+    }
+    .slice-group:hover .slice-path {
+      fill: #f8fafc;
+    }
+    .slice-group.active .slice-path {
+      fill: #f1f5f9;
+      stroke-width: 2.5;
+      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.14));
+    }
+    .slice-label {
+      fill: #0f172a;
       font-size: 13px;
       font-weight: 700;
       text-anchor: middle;
@@ -105,6 +103,7 @@
       height: 136px;
       border-radius: 50%;
       background: var(--card);
+      border: 2px solid #0f172a;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
       display: flex;
       flex-direction: column;
@@ -135,7 +134,7 @@
     .center-count {
       font-size: 0.78rem;
       color: var(--primary);
-      font-weight: 600;
+      font-weight: 700;
       margin-top: 2px;
     }
     .center-hint {
@@ -172,6 +171,8 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
+      background-color: #ffffff;
+      border: 2px solid #0f172a;
       display: inline-block;
     }
     .news-item {
@@ -190,7 +191,7 @@
       margin-bottom: 5px;
     }
     .news-title:hover {
-      color: var(--primary);
+      color: #2563eb;
       text-decoration: underline;
     }
     .news-meta {
@@ -243,7 +244,6 @@
     const CATEGORIES = [
       {
         name: "정치",
-        color: "#EDE9FE",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=01&plink=RSSREADER",
           "https://news-ex.jtbc.co.kr/v1/get/rss/section/10",
@@ -252,7 +252,6 @@
       },
       {
         name: "경제",
-        color: "#DDD6FE",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER",
           "https://news-ex.jtbc.co.kr/v1/get/rss/section/20",
@@ -261,7 +260,6 @@
       },
       {
         name: "사회",
-        color: "#C4B5FD",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER",
           "https://news-ex.jtbc.co.kr/v1/get/rss/section/30",
@@ -270,7 +268,6 @@
       },
       {
         name: "국제",
-        color: "#B794F4",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=07&plink=RSSREADER",
           "https://news-ex.jtbc.co.kr/v1/get/rss/section/40",
@@ -279,7 +276,6 @@
       },
       {
         name: "IT/과학",
-        color: "#A78BFA",
         feeds: [
           "https://www.yna.co.kr/rss/industry.xml",
           "https://rss.nocutnews.co.kr/NocutIT.xml"
@@ -287,7 +283,6 @@
       },
       {
         name: "문화/생활",
-        color: "#9F7AEA",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=08&plink=RSSREADER",
           "https://news-ex.jtbc.co.kr/v1/get/rss/section/50",
@@ -296,7 +291,6 @@
       },
       {
         name: "스포츠",
-        color: "#8B5CF6",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=09&plink=RSSREADER",
           "https://news-ex.jtbc.co.kr/v1/get/rss/section/70",
@@ -305,7 +299,6 @@
       },
       {
         name: "연예",
-        color: "#7C3AED",
         feeds: [
           "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=14&plink=RSSREADER",
           "https://news-ex.jtbc.co.kr/v1/get/rss/section/60",
@@ -366,7 +359,6 @@
 
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", createDonutSlicePath(cx, cy, outerR, innerR, startAngle, endAngle));
-        path.setAttribute("fill", cat.color);
         path.setAttribute("class", "slice-path");
 
         const labelPos = polarToCartesian(cx, cy, (outerR + innerR) / 2, midAngle);
@@ -396,12 +388,10 @@
       const centerTitle = document.getElementById("centerTitle");
       const centerCount = document.getElementById("centerCount");
       const newsHeading = document.getElementById("newsHeading");
-      const headerDot = document.getElementById("headerDot");
 
       centerTitle.textContent = categoryName;
       centerCount.textContent = "불러오는 중...";
       newsHeading.textContent = `${categoryName} 최신 뉴스`;
-      headerDot.style.backgroundColor = catObj.color;
       newsEl.innerHTML = `<div class="status">${categoryName} 분야의 최신 뉴스를 불러오는 중입니다...</div>`;
 
       try {
