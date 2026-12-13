@@ -66,20 +66,26 @@
     svg.donut-svg:active {
       cursor: grabbing;
     }
-        .slice-group {
+    .slice-group {
       cursor: pointer;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-origin: 180px 180px;
     }
-    .slice-group:hover {
-      transform: scale(1.02);
+    path.slice-path {
+      fill: #ffffff !important;
+      stroke: #0f172a !important;
+      stroke-width: 2 !important;
+      transition: fill 0.18s ease, filter 0.18s ease;
     }
-    .slice-group.active .slice-path {
-      fill: #e2e8f0;
-      stroke-width: 2.5;
+    .slice-group:hover path.slice-path {
+      fill: #f8fafc !important;
     }
-    .slice-label {
-      fill: #0f172a;
+    .slice-group.active path.slice-path {
+      fill: #f1f5f9 !important;
+      stroke-width: 2.5 !important;
+      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.14));
+    }
+    text.slice-label {
+      fill: #0f172a !important;
       font-size: 13px;
       font-weight: 700;
       text-anchor: middle;
@@ -338,7 +344,7 @@
       });
     }
 
-        function renderDonut() {
+    function renderDonut() {
       const svg = document.getElementById("donutSvg");
       svg.innerHTML = "";
 
@@ -373,12 +379,15 @@
 
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", createDonutSlicePath(cx, cy, outerR, innerR, startAngle, endAngle));
+        path.setAttribute("fill", "#ffffff");
+        path.setAttribute("stroke", "#0f172a");
         path.setAttribute("class", "slice-path");
 
         const labelPos = polarToCartesian(cx, cy, (outerR + innerR) / 2, midAngle);
         const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
         text.setAttribute("x", labelPos.x);
         text.setAttribute("y", labelPos.y);
+        text.setAttribute("fill", "#0f172a");
         text.setAttribute("class", "slice-label");
         text.textContent = cat.name;
 
