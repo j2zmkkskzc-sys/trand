@@ -439,13 +439,22 @@
 
     renderDonut();
     loadCategory(currentCategory);
-        // 도넛 태엽 회전(드래그) 기능
+    // 도넛 태엽 회전 + 글자 정방향 유지 기능
     (function enableDonutSpin() {
       const svg = document.getElementById("donutSvg");
       let currentAngle = 0;
       let startPointerAngle = 0;
       let isDragging = false;
       let hasMoved = false;
+
+      function updateLabelsUpright(angle) {
+        const labels = svg.querySelectorAll("text.slice-label");
+        labels.forEach((label) => {
+          const x = parseFloat(label.getAttribute("x"));
+          const y = parseFloat(label.getAttribute("y"));
+          label.setAttribute("transform", `rotate(${-angle} ${x} ${y})`);
+        });
+      }
 
       function getPointerAngle(clientX, clientY) {
         const rect = svg.getBoundingClientRect();
@@ -469,8 +478,27 @@
         }
         currentAngle = nextAngle;
         svg.style.transform = `rotate(${currentAngle}deg)`;
+        updateLabelsUpright(currentAngle);
       });
 
+      function stopDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (svg.hasPointerCapture(e.pointerId)) {
+          svg.releasePointerCapture(e.pointerId);
+        }
+      }
+
+      svg.addEventListener("pointerup", stopDrag);
+      svg.addEventListener("pointercancel", stopDrag);
+
+      svg.addEventListener("click", (e) => {
+        if (hasMoved) {
+          e.stopPropagation();
+          hasMoved = false;
+        }
+      }, true);
+    })();
       function stopDrag(e) {
         if (!isDragging) return;
         isDragging = false;
