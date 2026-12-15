@@ -119,27 +119,17 @@
     .donut-center:active {
       transform: translate(-50%, -50%) scale(0.95);
     }
-    .center-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
     .center-title {
-      font-size: 1.15rem;
+      font-size: 1.55rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--text);
-    }
-    .center-count {
-      font-size: 0.78rem;
-      color: var(--primary);
-      font-weight: 700;
-      margin-top: 2px;
+      line-height: 1.2;
     }
     .center-hint {
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 6px;
     }
 
     /* 뉴스 목록 카드 */
@@ -165,6 +155,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    .news-count {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
     }
     .cat-dot {
       width: 10px;
@@ -217,9 +212,7 @@
       <div class="donut-wrapper">
         <svg class="donut-svg" viewBox="0 0 360 360" id="donutSvg"></svg>
         <div class="donut-center" onclick="loadCategory(currentCategory, true)" title="눌러서 새로고침">
-          <span class="center-tag">선택된 분야</span>
           <span class="center-title" id="centerTitle">정치</span>
-          <span class="center-count" id="centerCount">불러오는 중...</span>
           <span class="center-hint">탭하여 새로고침</span>
         </div>
       </div>
@@ -231,6 +224,7 @@
         <h2>
           <span class="cat-dot" id="headerDot"></span>
           <span id="newsHeading">정치 최신 뉴스</span>
+          <span class="news-count" id="newsCount">(불러오는 중...)</span>
         </h2>
       </div>
       <div id="newsList">
@@ -435,12 +429,12 @@
       const catObj = CATEGORIES.find((c) => c.name === categoryName);
       const newsEl = document.getElementById("newsList");
       const centerTitle = document.getElementById("centerTitle");
-      const centerCount = document.getElementById("centerCount");
       const newsHeading = document.getElementById("newsHeading");
+      const newsCount = document.getElementById("newsCount");
 
       centerTitle.textContent = categoryName;
-      centerCount.textContent = "불러오는 중...";
       newsHeading.textContent = `${categoryName} 최신 뉴스`;
+      newsCount.textContent = "(불러오는 중...)";
       newsEl.innerHTML = `<div class="status">${categoryName} 분야의 최신 뉴스를 불러오는 중입니다...</div>`;
 
       try {
@@ -462,7 +456,7 @@
         }
 
         const articles = cachedData[categoryName];
-        centerCount.textContent = `${articles.length}건`;
+        newsCount.textContent = `(${articles.length}건)`;
 
         if (articles.length === 0) {
           newsEl.innerHTML = `<div class="status">표시할 최신 뉴스가 없습니다. 도넛 중앙을 탭해 다시 시도해 주세요.</div>`;
@@ -476,7 +470,7 @@
           </div>
         `).join("");
       } catch (err) {
-        centerCount.textContent = "오류";
+        newsCount.textContent = "(오류)";
         newsEl.innerHTML = `<div class="status">데이터를 불러오지 못했습니다. 도넛 중앙을 탭해 다시 시도해 주세요.</div>`;
       }
     }
